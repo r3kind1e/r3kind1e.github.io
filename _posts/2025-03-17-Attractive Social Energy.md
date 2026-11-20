@@ -367,4 +367,6 @@ By focusing on genuine positivity—through memory, gratitude, or visualization 
 
 通过持续地关注并管理自己的情绪状态，并适度借助记忆和感恩练习，你就能在社交场合散发出令人想要接近的“磁场”，让别人自然地喜欢与你交流。
 
+希望有空时能继续这个系列课程的学习。
+
 
