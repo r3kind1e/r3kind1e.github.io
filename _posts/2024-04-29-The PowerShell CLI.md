@@ -563,6 +563,32 @@ powershell.exe -NoProfile -File "C:\Path\To\Script.ps1"
 
 This command launches a new PowerShell session to run the specified script, but without loading any user profiles. This approach enhances the predictability and consistency of script execution.
 
+**`-NoProfile` 的意思是，这次启动 PowerShell 时，跳过它的启动配置脚本。**
+
+PowerShell 的 **Profile** 是一段可以在启动时自动运行的脚本。比如，你可以在里面设置快捷命令，或者让 PowerShell 一打开就切换到 `C:\Projects`。
+
+截图里的命令是：
+
+```powershell
+powershell.exe -NoProfile .\script.ps1
+```
+
+它会启动一个新的 PowerShell 会话，**跳过 Profile，然后运行当前目录下的 `script.ps1`**。如果你的 Profile 平时会自动切换目录，这次就会跳过切换，让脚本从你输入命令时所在的目录运行。
+
+这样做可以减少个人启动设置对脚本运行的影响。
+
+1. **运行自动化脚本。** 比如用 Windows 任务计划程序每天运行备份脚本。加上 `-NoProfile`，可以避免执行账号的 Profile 自动切换目录或运行额外的命令。
+
+   ```powershell
+   powershell.exe -NoProfile -File "C:\Scripts\Backup.ps1"
+   ```
+
+2. **排查 PowerShell 启动报错。** 如果平时一打开 PowerShell 就报错，可以用 `powershell.exe -NoProfile` 启动一次。如果这次能正常打开，就优先检查 Profile 里的设置。
+
+3. **检查脚本能否在别人的电脑上运行。** 比如你的脚本用了一个只有你在 Profile 里定义的函数。在自己的窗口里运行一切正常，但加上 `-NoProfile` 测试时，如果提示找不到这个函数，你就发现了一处依赖个人配置的地方。
+
+4. **缩短启动时间。** 如果你的 Profile 每次打开 PowerShell 都会加载好几个模块，频繁启动 PowerShell 来执行短任务时，跳过这些初始化可以节省时间。
+
 
 **-Version:**
 
@@ -741,6 +767,37 @@ C:\> powershell.exe -EncodedCommand $encodedCommand
 ```powershell
 C:\> powershell.exe -NoProfile .\script.ps1
 ```
+
+**`-EncodedCommand` 让你把一条 PowerShell 命令编码后传进去。PowerShell 收到后，会还原出原始命令，再执行它。** 编码分两步，先把命令文本转成 **UTF-16LE 字节**，再把这些字节转成 **Base64 字符串**。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-7.4\&utm_source=chatgpt.com)
+
+### 常见用途
+
+- **传递带引号的命令。** 比如从 CMD 或 `.bat` 文件调用 PowerShell 时，外层命令行可能会先处理引号。编码后，整条命令就能作为一个参数传进去。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-7.4\&utm_source=chatgpt.com)
+- **运行自动化工具临时生成的命令。** 比如构建工具生成了一小段含引号和换行的 PowerShell 代码，可以编码后交给一个新的 PowerShell 进程执行。
+
+### 动手练习
+
+在你的 Windows 虚拟机里打开 PowerShell，粘贴下面几行。
+
+```powershell
+$command = 'Write-Output "Hello, PowerShell!"'
+$bytes = [System.Text.Encoding]::Unicode.GetBytes($command)
+$encoded = [Convert]::ToBase64String($bytes)
+
+$encoded
+powershell.exe -NoProfile -EncodedCommand $encoded
+```
+
+倒数第二行会显示一串 Base64，最后一行会启动新的 PowerShell，解码并执行命令，输出 **`Hello, PowerShell!`**。这里的 `Unicode` 指的就是 UTF-16LE。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_pwsh?view=powershell-7.2\&utm_source=chatgpt.com)
+
+你也可以在同一个窗口里**只解码，查看原始命令文本**。
+
+```powershell
+$decodedBytes = [Convert]::FromBase64String($encoded)
+[System.Text.Encoding]::Unicode.GetString($decodedBytes)
+```
+
+这次屏幕上显示的是 `Write-Output "Hello, PowerShell!"`。以后在进程日志里看到 `-EncodedCommand`，也可以用这两行查看它后面的 Base64 字符串原本是什么。
 
 **-Version：**
 
