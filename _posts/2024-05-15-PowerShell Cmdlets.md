@@ -892,6 +892,50 @@ CreationClassName                         : Win32_OperatingSystem
 CSCreationClassName                       : Win32_ComputerSystem
 ```
 
+这条命令的意思是 **向 Windows 查询本机的操作系统信息，然后把查到的对象里的所有属性都选出来**。比如你可以看到系统名称、版本、内部版本号和上次启动时间。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/Microsoft.PowerShell.Management/Get-WmiObject?utm_source=chatgpt.com)
+
+```powershell
+Get-WmiObject -Class Win32_OperatingSystem | Select-Object -Property *
+```
+
+### 每个部分的意思
+
+| 部分 | 通俗解释 |
+|---|---|
+| `PS C:\>` | 截图里的提示符，表示你正在 PowerShell 中，当前目录是 `C:\`。复制命令时从 `Get-WmiObject` 开始。 |
+| `Get-WmiObject` | 向 **WMI** 查询信息。WMI 是 Windows 提供的一套管理接口，可以用来读取操作系统、硬件、磁盘等信息。 |
+| `-Class` | 指定要查哪一类信息。 |
+| `Win32_OperatingSystem` | 这次查询的类名，代表本机安装的 Windows 操作系统。 |
+| `\|` | 管道，把左边查到的 **对象** 交给右边处理。对象里有名称、版本等各自独立的属性。 |
+| `select` | `Select-Object` 的简写。上面的代码用了全名，作用相同。 |
+| `-Property` | 指定要从对象里挑出哪些属性。 |
+| `*` | 通配符，匹配对象里所有可选的属性。 |
+
+可以按两步读这条命令。**左边决定查什么，右边决定结果里保留哪些字段。** [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/module/Microsoft.PowerShell.Management/Get-WmiObject?utm_source=chatgpt.com)
+
+### 常见用法
+
+**1. 确认 Windows 版本。** 把 `*` 换成具体字段，就只看系统名称、版本、内部版本号和架构。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/scripting/samples/collecting-information-about-computers?utm_source=chatgpt.com)
+
+```powershell
+Get-WmiObject -Class Win32_OperatingSystem |
+    Select-Object Caption, Version, BuildNumber, OSArchitecture
+```
+
+**2. 查看磁盘容量。** 把类名换成 `Win32_LogicalDisk`，就可以查询盘符、总容量和剩余空间。`Size` 和 `FreeSpace` 的单位是字节。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/scripting/samples/selecting-parts-of-objects--select-object-?view=powershell-7.5\&utm_source=chatgpt.com)
+
+```powershell
+Get-WmiObject -Class Win32_LogicalDisk |
+    Select-Object DeviceID, Size, FreeSpace
+```
+
+截图用的是 **Windows PowerShell 5.1** 支持的写法。如果你在 Windows 虚拟机里打开的是 **PowerShell 7**，用 `Get-CimInstance` 查询同一个类。 [Microsoft Learn](https://learn.microsoft.com/en-us/powershell/scripting/whats-new/differences-from-windows-powershell?view=powershell-7.6\&utm_source=chatgpt.com)
+
+```powershell
+Get-CimInstance -ClassName Win32_OperatingSystem |
+    Select-Object Caption, Version, BuildNumber, OSArchitecture
+```
+
 + Alternatively, we could use the Format-List alias “fl” with the wildcard argument, and obtain the same list of all properties for the WMI Object:
 
 ```
