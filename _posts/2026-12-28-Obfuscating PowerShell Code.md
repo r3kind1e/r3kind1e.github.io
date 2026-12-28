@@ -289,7 +289,7 @@ listening on [any] 1234 ...
 
 On the Windows 10 target machine, only turn on the `Real-time protection`, and turn off the `Cloud-delivered protection` and `Automatic sample submission`.
 
-![virus_and_threat_protection_settings.png](/img/in-post/tryhackme/virus_and_threat_protection_settings.png)
+![virus_and_threat_protection_settings.png](/img/in-post/ine/virus_and_threat_protection_settings.png)
 
 Download the `obfuscated.ps1` in Windows 10 browser from Kali Web Server, right click on it and `Run with PowerShell`.
 
